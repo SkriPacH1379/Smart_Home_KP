@@ -1,0 +1,46 @@
+﻿<Window x:Class="SmartHome_KP.Views.AddDeviceView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добавить устройство"
+        Height="300"
+        Width="300">
+
+    <StackPanel Margin="20">
+        <TextBlock Text="Название устройства"/>
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+             Margin="0,0,0,10"/>
+        <!-- ТИП -->
+        <TextBlock Text="Тип"/>
+        <StackPanel Orientation="Horizontal">
+            <ComboBox Width="180"
+                  ItemsSource="{Binding Types}"
+                  DisplayMemberPath="Name"
+                  SelectedItem="{Binding SelectedType}"/>
+
+            <Button Content="+"
+                Width="30"
+                Margin="5,0,0,0"
+                Command="{Binding AddTypeCommand}"/>
+        </StackPanel>
+
+        <!-- КОМНАТА -->
+        <TextBlock Text="Комната"/>
+        <StackPanel Orientation="Horizontal">
+            <ComboBox Width="180"
+                  ItemsSource="{Binding Rooms}"
+                  DisplayMemberPath="Name"
+                  SelectedItem="{Binding SelectedRoom}"/>
+
+            <Button Content="+"
+                Width="30"
+                Margin="5,0,0,0"
+                Command="{Binding AddRoomCommand}"/>
+        </StackPanel>
+
+        <Button Content="Сохранить"
+            Command="{Binding SaveCommand}"
+            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+            Margin="10"/>   
+
+    </StackPanel>
+</Window>

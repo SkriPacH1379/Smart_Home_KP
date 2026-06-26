@@ -1,0 +1,21 @@
+﻿<Window x:Class="SmartHome_KP.Views.InputDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ввод"
+        Height="150"
+        Width="300"
+        WindowStartupLocation="CenterScreen">
+
+    <StackPanel Margin="15">
+
+        <TextBlock Text="{Binding Title}" Margin="0,0,0,10"/>
+
+        <TextBox Text="{Binding Value}" Margin="0,0,0,10"/>
+
+        <Button Content="ОК"
+                Width="80"
+                HorizontalAlignment="Center"
+                Click="Ok_Click"/>
+
+    </StackPanel>
+</Window>

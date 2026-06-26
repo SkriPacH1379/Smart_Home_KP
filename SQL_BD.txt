@@ -1,0 +1,341 @@
+USE [master]
+GO
+/****** Object:  Database [SmartHome_KP]    Script Date: 22.03.2026 19:13:46 ******/
+CREATE DATABASE [SmartHome_KP]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'SmartHome_KP', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\SmartHome_KP.mdf' , SIZE = 8192KB , MAXSIZE = UNLIMITED, FILEGROWTH = 65536KB )
+ LOG ON 
+( NAME = N'SmartHome_KP_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\DATA\SmartHome_KP_log.ldf' , SIZE = 8192KB , MAXSIZE = 2048GB , FILEGROWTH = 65536KB )
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+ALTER DATABASE [SmartHome_KP] SET COMPATIBILITY_LEVEL = 160
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [SmartHome_KP].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [SmartHome_KP] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [SmartHome_KP] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [SmartHome_KP] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET  ENABLE_BROKER 
+GO
+ALTER DATABASE [SmartHome_KP] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [SmartHome_KP] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET RECOVERY FULL 
+GO
+ALTER DATABASE [SmartHome_KP] SET  MULTI_USER 
+GO
+ALTER DATABASE [SmartHome_KP] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [SmartHome_KP] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [SmartHome_KP] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [SmartHome_KP] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [SmartHome_KP] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [SmartHome_KP] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+EXEC sys.sp_db_vardecimal_storage_format N'SmartHome_KP', N'ON'
+GO
+ALTER DATABASE [SmartHome_KP] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [SmartHome_KP] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [SmartHome_KP]
+GO
+/****** Object:  Table [dbo].[DeviceLogs]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DeviceLogs](
+	[ID] [bigint] IDENTITY(1,1) NOT NULL,
+	[DeviceID] [int] NOT NULL,
+	[UserID] [int] NULL,
+	[EventTime] [datetime] NOT NULL,
+	[EventType] [nvarchar](50) NOT NULL,
+	[OldValue] [nvarchar](100) NULL,
+	[NewValue] [nvarchar](100) NULL,
+	[Description] [nvarchar](500) NULL,
+	[IsSuccess] [bit] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Devices]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Devices](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](120) NOT NULL,
+	[TypeID] [int] NOT NULL,
+	[RoomID] [int] NOT NULL,
+	[IsOnline] [bit] NOT NULL,
+	[IsOn] [bit] NULL,
+	[Brightness] [int] NULL,
+	[Temperature] [decimal](4, 1) NULL,
+	[CreatedAt] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Device_RoomName] UNIQUE NONCLUSTERED 
+(
+	[RoomID] ASC,
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[DeviceTypes]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DeviceTypes](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](60) NOT NULL,
+	[Icon] [nvarchar](10) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+UNIQUE NONCLUSTERED 
+(
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Roles]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Roles](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](50) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+UNIQUE NONCLUSTERED 
+(
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Rooms]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Rooms](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[Name] [nvarchar](80) NOT NULL,
+	[UserID] [int] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Room_UserName] UNIQUE NONCLUSTERED 
+(
+	[UserID] ASC,
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Users]    Script Date: 22.03.2026 19:13:47 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Users](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[FirstName] [nvarchar](50) NOT NULL,
+	[LastName] [nvarchar](100) NOT NULL,
+	[BirthDate] [date] NOT NULL,
+	[Phone] [nvarchar](20) NOT NULL,
+	[RoleID] [int] NOT NULL,
+	[Login] [nvarchar](100) NOT NULL,
+	[PasswordHash] [nvarchar](64) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+UNIQUE NONCLUSTERED 
+(
+	[Login] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_DeviceLogs_Device_Time]    Script Date: 22.03.2026 19:13:47 ******/
+CREATE NONCLUSTERED INDEX [IX_DeviceLogs_Device_Time] ON [dbo].[DeviceLogs]
+(
+	[DeviceID] ASC,
+	[EventTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [IX_DeviceLogs_User_Time]    Script Date: 22.03.2026 19:13:47 ******/
+CREATE NONCLUSTERED INDEX [IX_DeviceLogs_User_Time] ON [dbo].[DeviceLogs]
+(
+	[UserID] ASC,
+	[EventTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[DeviceLogs] ADD  DEFAULT (getdate()) FOR [EventTime]
+GO
+ALTER TABLE [dbo].[DeviceLogs] ADD  DEFAULT ((1)) FOR [IsSuccess]
+GO
+ALTER TABLE [dbo].[Devices] ADD  DEFAULT ((0)) FOR [IsOnline]
+GO
+ALTER TABLE [dbo].[Devices] ADD  DEFAULT (getdate()) FOR [CreatedAt]
+GO
+ALTER TABLE [dbo].[DeviceLogs]  WITH CHECK ADD  CONSTRAINT [FK_DeviceLogs_Devices] FOREIGN KEY([DeviceID])
+REFERENCES [dbo].[Devices] ([ID])
+GO
+ALTER TABLE [dbo].[DeviceLogs] CHECK CONSTRAINT [FK_DeviceLogs_Devices]
+GO
+ALTER TABLE [dbo].[DeviceLogs]  WITH CHECK ADD  CONSTRAINT [FK_DeviceLogs_Users] FOREIGN KEY([UserID])
+REFERENCES [dbo].[Users] ([ID])
+GO
+ALTER TABLE [dbo].[DeviceLogs] CHECK CONSTRAINT [FK_DeviceLogs_Users]
+GO
+ALTER TABLE [dbo].[Devices]  WITH CHECK ADD  CONSTRAINT [FK_Devices_Room] FOREIGN KEY([RoomID])
+REFERENCES [dbo].[Rooms] ([ID])
+GO
+ALTER TABLE [dbo].[Devices] CHECK CONSTRAINT [FK_Devices_Room]
+GO
+ALTER TABLE [dbo].[Devices]  WITH CHECK ADD  CONSTRAINT [FK_Devices_Type] FOREIGN KEY([TypeID])
+REFERENCES [dbo].[DeviceTypes] ([ID])
+GO
+ALTER TABLE [dbo].[Devices] CHECK CONSTRAINT [FK_Devices_Type]
+GO
+ALTER TABLE [dbo].[Rooms]  WITH CHECK ADD  CONSTRAINT [FK_Rooms_Users] FOREIGN KEY([UserID])
+REFERENCES [dbo].[Users] ([ID])
+GO
+ALTER TABLE [dbo].[Rooms] CHECK CONSTRAINT [FK_Rooms_Users]
+GO
+ALTER TABLE [dbo].[Users]  WITH CHECK ADD  CONSTRAINT [FK_Users_Roles] FOREIGN KEY([RoleID])
+REFERENCES [dbo].[Roles] ([ID])
+GO
+ALTER TABLE [dbo].[Users] CHECK CONSTRAINT [FK_Users_Roles]
+GO
+ALTER TABLE [dbo].[Devices]  WITH CHECK ADD CHECK  (([Brightness]>=(0) AND [Brightness]<=(100)))
+GO
+ALTER TABLE [dbo].[Devices]  WITH CHECK ADD CHECK  (([Temperature]>=(5.0) AND [Temperature]<=(40.0)))
+GO
+USE [master]
+GO
+ALTER DATABASE [SmartHome_KP] SET  READ_WRITE 
+GO
+
+USE [SmartHome_KP]
+GO
+
+-- ====================== ROLES ======================
+INSERT INTO [dbo].[Roles] ([Name])
+VALUES 
+    (N'Administrator'),
+    (N'User'),
+    (N'Guest');
+GO
+
+-- ====================== USERS ======================
+INSERT INTO [dbo].[Users] 
+    ([FirstName], [LastName], [BirthDate], [Phone], [RoleID], [Login], [PasswordHash])
+VALUES 
+    (N'Админ',        N'Админов',      '1990-05-15', '+79161234567', 1, 'admin',        '3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121'),
+    (N'Иван',         N'Петров',       '1995-11-20', '+79169876543', 2, 'ivan',         'd8738fc14e4d7412b85e06faf0207694a400ba307262970271afe66a5d8230e2'),
+    (N'Мария',        N'Сидорова',     '1998-03-10', '+79165554433', 2, 'maria',        'd13832997abd60c1021ec4437e1144ca41293974141a8ebc15ebb45a3e289e71'),
+    (N'Алексей',      N'Смирнов',      '1992-07-25', '+79167778899', 2, 'alex',         '346801b37b6cb7ae67d9448bf0df10218751cd1fd6be2f4c96d9d822f17e64f0');
+GO
+
+-- ====================== DEVICE TYPES ======================
+INSERT INTO [dbo].[DeviceTypes] ([Name], [Icon])
+VALUES 
+    (N'Лампа',          N'💡'),
+    (N'Розетка',        N'🔌'),
+    (N'Кондиционер',    N'❄️'),
+    (N'Термостат',      N'🌡️'),
+    (N'Камера',         N'📹'),
+    (N'Датчик движения',N'🚶');
+GO
+
+-- ====================== ROOMS ======================
+INSERT INTO [dbo].[Rooms] ([Name], [UserID])
+VALUES 
+    (N'Гостиная', 2),
+    (N'Спальня',  2),
+    (N'Кухня',    2),
+    (N'Кабинет',  3),
+    (N'Коридор',  2);
+GO
+
+-- ====================== DEVICES ======================
+INSERT INTO [dbo].[Devices] 
+    ([Name], [TypeID], [RoomID], [IsOnline], [IsOn], [Brightness], [Temperature])
+VALUES 
+    (N'Люстра',           1, 1, 1, 1, 75,  NULL),     -- Гостиная
+    (N'Настольная лампа', 1, 2, 1, 0, 40,  NULL),     -- Спальня
+    (N'Основное освещение',1,3,1,1,100, NULL),        -- Кухня
+    (N'Кондиционер',      3, 2, 1, 1, NULL, 22.5),    -- Спальня
+    (N'Умная розетка ТВ', 2, 1, 1, 1, NULL, NULL),    -- Гостиная
+    (N'Камера входная',   5, 5, 1, 1, NULL, NULL),    -- Коридор
+    (N'Датчик движения',  6, 4, 1, NULL, NULL, NULL); -- Кабинет
+GO
+
+-- ====================== DEVICE LOGS (примеры) ======================
+INSERT INTO [dbo].[DeviceLogs]
+    ([DeviceID], [UserID], [EventTime], [EventType], [OldValue], [NewValue], [Description], [IsSuccess])
+VALUES 
+    (1, 2, DATEADD(MINUTE, -30, GETDATE()), 'StateChange', '0', '1', 'Включена люстра', 1),
+    (4, 2, DATEADD(MINUTE, -25, GETDATE()), 'Temperature', '24.0', '22.5', 'Изменена температура', 1),
+    (2, 3, DATEADD(MINUTE, -10, GETDATE()), 'StateChange', '1', '0', 'Выключена настольная лампа', 1),
+    (1, 1, DATEADD(HOUR, -2, GETDATE()),   'Brightness', '50', '75', 'Изменена яркость', 1);
+GO
+
+PRINT '✅ База данных SmartHome_KP успешно заполнена тестовыми данными!'
